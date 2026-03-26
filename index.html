@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Easter Egg Spin Wheel</title>
+<style>
+body{font-family:Arial;background:#f6f6f6;text-align:center;padding:30px}
+canvas{background:#fff;border-radius:50%}
+button{margin-top:16px;padding:14px 30px;font-size:18px;cursor:pointer}
+#result img{max-width:220px;margin-top:15px}
+.locked{color:red;font-weight:bold;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>🐣 Ethos Support Easter Egg hunt 🐣</h1>
+
+<p>You may spin <strong>once only</strong>.</p>
+<canvas id="wheel" width="420" height="420"></canvas>
+<div>⬆️</div>
+<button id="spinBtn">🎡 Spin</button>
+<div id="result"></div><div id="lock" class="locked"></div>
+<script>
+const KEY='easter_result';
+const eggs=[
+{name:'Green Egg',img:'images/green%20egg.png',weight:30},
+{name:'Silver Egg',img:'images/silver%20egg.png',weight:20},
+{name:'Black Egg',img:'images/black%20egg.png',weight:15},
+{name:'Orange Egg',img:'images/orange%20egg.png',weight:20},
+{name:'Gold Egg',img:'images/gold%20egg%201.png',weight:5},
+{name:'Purple Egg',img:'images/purple%20egg%201.png',weight:10}
+];
+const c=document.getElementById('wheel'),ctx=c.getContext('2d');
+const btn=document.getElementById('spinBtn'),res=document.getElementById('result'),lock=document.getElementById('lock');
+const center=c.width/2, slice=(Math.PI*2)/eggs.length;
+let rot=0,spin=false;
+const imgs={},loaded=[];
+eggs.forEach(e=>{const i=new Image();i.onload=()=>{loaded.push(1);if(loaded.length===eggs.length)draw()};i.src=e.img;imgs[e.name]=i});
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.save();ctx.translate(center,center);ctx.rotate(rot);eggs.forEach((e,i)=>{const a=i*slice;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,center,a,a+slice);ctx.fillStyle=i%2?'#eee':'#ddd';ctx.fill();ctx.save();ctx.rotate(a+slice/2);ctx.translate(center*0.65,0);ctx.drawImage(imgs[e.name],-25,-32,50,64);ctx.restore()});ctx.restore()}
+function pick(){let t=eggs.reduce((s,e)=>s+e.weight,0),r=Math.random()*t;for(const e of eggs){if(r<e.weight)return e;r-=e.weight}}
+function spinWheel(){if(spin)return;spin=true;let v=Math.random()*0.4+0.35;(function anim(){rot+=v;v*=0.995;draw();v>0.002?requestAnimationFrame(anim):finish()})();}
+function finish(){const w=pick();res.innerHTML=`<h2>You got the ${w.name}!</h2><img src="${w.img}">`;localStorage.setItem(KEY,JSON.stringify(w));btn.disabled=true;lock.textContent='✅ Spin complete — screenshot this result.'}
+const prev=JSON.parse(localStorage.getItem(KEY));
+if(prev){res.innerHTML=`<h2>You got the ${prev.name}!</h2><img src="${prev.img}">`;btn.disabled=true;lock.textContent='✅ You already spun.'}
+btn.onclick=spinWheel;
+</script>
+</body>
+</html>
